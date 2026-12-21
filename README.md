@@ -22,13 +22,13 @@ I study data science, big data and AI at ENSA Tétouan. At Lear Corporation, I b
 </p>
 
 <p align="center">
-<picture><source media="(prefers-reduced-motion: reduce) and (max-width: 650px) and (prefers-color-scheme: dark)" srcset="profile/cards/streak-small-dark.svg#still"><source media="(prefers-reduced-motion: reduce) and (max-width: 650px) and (prefers-color-scheme: light)" srcset="profile/cards/streak-small-light.svg#still"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg#still"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg#still"><source media="(max-width: 650px) and (prefers-color-scheme: dark)" srcset="profile/cards/streak-small-dark.svg"><source media="(max-width: 650px) and (prefers-color-scheme: light)" srcset="profile/cards/streak-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img width="100%" alt="185 GitHub contributions from 2025-12-21 to 2026-12-21. My current streak is 2 days. My longest was 4 days (2026-11-30 to 2026-12-03)" src="profile/cards/streak-light.svg"></picture>
+<picture><source media="(prefers-reduced-motion: reduce) and (max-width: 650px) and (prefers-color-scheme: dark)" srcset="profile/cards/streak-small-dark.svg#still"><source media="(prefers-reduced-motion: reduce) and (max-width: 650px) and (prefers-color-scheme: light)" srcset="profile/cards/streak-small-light.svg#still"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg#still"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg#still"><source media="(max-width: 650px) and (prefers-color-scheme: dark)" srcset="profile/cards/streak-small-dark.svg"><source media="(max-width: 650px) and (prefers-color-scheme: light)" srcset="profile/cards/streak-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img width="100%" alt="187 GitHub contributions from 2025-12-21 to 2026-12-21. My current streak is 2 days. My longest was 4 days (2026-11-30 to 2026-12-03)" src="profile/cards/streak-light.svg"></picture>
 </p>
 
 <details>
 <summary>GitHub activity in numbers</summary>
 
-185 GitHub contributions from 2025-12-21 to 2026-12-21. My current streak is 2 days. My longest was 4 days (2026-11-30 to 2026-12-03).
+187 GitHub contributions from 2025-12-21 to 2026-12-21. My current streak is 2 days. My longest was 4 days (2026-11-30 to 2026-12-03).
 
 I authored 203 commits across public and private repositories in the 365 days through 2026-12-21. Public stats include 6 pull requests, 0 issues, 1 star, 9 original repos, 8 followers. The calendar includes all contributions visible on my GitHub profile.
 
