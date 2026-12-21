@@ -78,6 +78,7 @@ test('normal text contrast at least 4.5 to 1', () => {
 });
 test('README links and standalone XML, including compact and still sources', async () => {
   const md = await readFile('README.md', 'utf8');
+  assert(md.includes(`[**View my portfolio**](${config.portfolio})`));
   assert.equal((md.match(/<picture>/g) || []).length, 15);
   assert.equal((md.match(/<img width="\d+%" alt="[^"]+"/g) || []).length, 15);
   for (const p of config.projects) {

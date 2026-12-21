@@ -4,7 +4,7 @@
 <picture><source media="(prefers-reduced-motion: reduce) and (max-width: 650px) and (prefers-color-scheme: dark)" srcset="profile/cards/header-small-dark.svg#still"><source media="(prefers-reduced-motion: reduce) and (max-width: 650px) and (prefers-color-scheme: light)" srcset="profile/cards/header-small-light.svg#still"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg#still"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="profile/cards/header-light.svg#still"><source media="(max-width: 650px) and (prefers-color-scheme: dark)" srcset="profile/cards/header-small-dark.svg"><source media="(max-width: 650px) and (prefers-color-scheme: light)" srcset="profile/cards/header-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img width="100%" alt="Oussama Touate · AI / ML ENGINEER. Building intelligent AI systems. Exploring RAG orchestration. Finding answers with vector search. Explaining predictions with Grad-CAM." src="profile/cards/header-light.svg"></picture>
 </p>
 
-**Oussama Touate · AI / ML ENGINEER** · Meknès, Morocco
+**Oussama Touate · AI / ML ENGINEER** · Meknès, Morocco · [**View my portfolio**](https://oussama-444444.github.io/)
 
 I study data science, big data and AI at ENSA Tétouan. At Lear Corporation, I built an equipment monitoring system with an assistant that cites its technical sources.
 
