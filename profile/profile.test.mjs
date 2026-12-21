@@ -10,14 +10,16 @@ import { calendar } from './fetch.mjs';
 import { cards } from './cards.mjs';
 import config from './config.json' with { type: 'json' };
 
-test('centered uppercase role and one self-contained animation per phrase', () => {
+test('centered typing animation for the role followed by rotating phrases', () => {
   assert.equal(config.role, 'AI / ML ENGINEER');
   assert(config.phrases.length >= 2);
   for (const compact of [false, true]) {
     const [width, , body] = cards(themes.dark, compact, {}).header;
     assert(body.includes('<text x="' + width / 2 + '"'));
     assert(body.includes('text-anchor="middle">' + config.role + '</text>'));
-    assert.equal((body.match(/<clipPath /g) || []).length, config.phrases.length);
+    assert.equal((body.match(/<clipPath /g) || []).length, config.phrases.length + 1);
+    assert(body.includes('steps(' + config.role.length + ',end)'));
+    assert(body.includes('clip-path="url(#role)"'));
     for (const phrase of config.phrases) assert(body.includes(phrase));
     assert.doesNotMatch(body, /portrait|student|<image/i);
   }
@@ -76,8 +78,8 @@ test('normal text contrast at least 4.5 to 1', () => {
 });
 test('README links and standalone XML, including compact and still sources', async () => {
   const md = await readFile('README.md', 'utf8');
-  assert.equal((md.match(/<picture>/g) || []).length, 16);
-  assert.equal((md.match(/<img width="\d+%" alt="[^"]+"/g) || []).length, 16);
+  assert.equal((md.match(/<picture>/g) || []).length, 15);
+  assert.equal((md.match(/<img width="\d+%" alt="[^"]+"/g) || []).length, 15);
   for (const p of config.projects) {
     assert(md.includes('href="https://github.com/' + p.repo + '"><picture>'));
     assert(md.includes(p.description));
@@ -87,7 +89,8 @@ test('README links and standalone XML, including compact and still sources', asy
   const referenced = new Set(
     [...md.matchAll(/(?:src|srcset)="profile\/cards\/([\w-]+\.svg)/g)].map((m) => m[1]),
   );
-  assert.equal(referenced.size, 64);
+  assert.doesNotMatch(md, /cards\/about-|git log --graph|My timeline/);
+  assert.equal(referenced.size, 60);
   assert.deepEqual([...referenced].sort(), files.sort());
   for (const f of files) {
     const src = await readFile('profile/cards/' + f, 'utf8');
@@ -97,7 +100,7 @@ test('README links and standalone XML, including compact and still sources', asy
     assert.match(src, /url\(data:font\/woff2;base64,/);
     assert.doesNotMatch(
       src,
-      /<(script|foreignObject|image|iframe|a)\b|\son\w+=|href=|@import|url\((?!data:font\/woff2;base64,|#line-\d+\))|javascript:|<!DOCTYPE/i,
+      /<(script|foreignObject|image|iframe|a)\b|\son\w+=|href=|@import|url\((?!data:font\/woff2;base64,|#role\)|#line-\d+\))|javascript:|<!DOCTYPE/i,
     );
     if (f.startsWith('header')) assert(src.includes('>AI / ML ENGINEER</text>'));
   }

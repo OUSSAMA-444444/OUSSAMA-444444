@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import c from './config.json' with { type: 'json' };
 import { rect, txt, group, icon, lines, title } from './svg.mjs';
 import { shares, streak } from './metrics.mjs';
@@ -18,25 +17,53 @@ const date = (s, year = false) =>
     year: year ? 'numeric' : undefined,
     timeZone: 'UTC',
   });
-// One fixed line for the role and one terminal line for the rotating phrases.
-// Each clip and cursor move in character-sized steps using JetBrains Mono's advance.
+// Reserve two seconds for the role, then four seconds per phrase.
+const cycle = 2 + 4 * c.phrases.length;
+const at = (seconds) => ((100 * seconds) / cycle).toFixed(4) + '%';
+function typedRole(t, w, y, size) {
+  const step = size * 0.6;
+  const width = step * c.role.length;
+  const x = (w - width) / 2;
+  return `<style>
+.role-caret {opacity:0}
+@keyframes typeRole {
+  0%, 100% {transform:translateX(-${width}px)}
+  ${at(1.6)}, ${at(cycle - 0.45)} {transform:translateX(0)}
+}
+@keyframes roleCaret {
+  0%, ${at(1.9)} {opacity:1}
+  ${at(2)}, ${at(cycle - 0.5)} {opacity:0}
+  ${at(cycle - 0.45)}, 100% {opacity:1}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .role-step {animation:typeRole ${cycle}s steps(${c.role.length},end) infinite}
+  .role-caret {animation:roleCaret ${cycle}s linear infinite}
+}
+</style>
+<clipPath id="role">${rect(x, y - size, width, 1.4 * size, t.text, 0, ' class="role-step"')}</clipPath>
+<g clip-path="url(#role)">${txt(w / 2, y, size, c.role, t.text, 'middle')}</g>
+<g class="role-step"><g class="role-caret">${rect(x + width + 2, y - size * 0.77, step * 0.18, size * 0.9, t.q[4], 1)}</g></g>`;
+}
+
 function tagline(t, w, y, size) {
   const step = size * 0.6;
-  const duration = c.phrases.length * 4;
-  const slot = 100 / c.phrases.length;
   const style = `<style>
 .phrase {opacity:0}
 .phrase.first {opacity:1}
-@keyframes showLine {0%, ${slot * 0.96}% {opacity:1} ${slot}%, 100% {opacity:0}}
+@keyframes showLine {
+  0%, ${at(1.99)} {opacity:0}
+  ${at(2)}, ${at(5.84)} {opacity:1}
+  ${at(6)}, 100% {opacity:0}
+}
 @keyframes typeLine {
-  0% {transform:translateX(var(--start))}
-  ${slot * 0.32}%, ${slot * 0.86}% {transform:translateX(0)}
-  ${slot}%, 100% {transform:translateX(var(--start))}
+  0%, ${at(2)} {transform:translateX(var(--start))}
+  ${at(3.28)}, ${at(5.44)} {transform:translateX(0)}
+  ${at(6)}, 100% {transform:translateX(var(--start))}
 }
 @keyframes blink {50% {opacity:.25}}
 @media(prefers-reduced-motion:no-preference) {
-  .phrase {animation:showLine ${duration}s linear var(--delay) infinite}
-  .moving {animation:typeLine ${duration}s steps(var(--count),end) var(--delay) infinite}
+  .phrase {animation:showLine ${cycle}s linear var(--delay) infinite}
+  .moving {animation:typeLine ${cycle}s steps(var(--count),end) var(--delay) infinite}
   .cursor {animation:blink .95s steps(1,end) infinite}
 }
 </style>`;
@@ -101,9 +128,10 @@ function header(t, m) {
   const accents = seq(4, (i) => {
     const gap = size * 0.3 * c.role.length + (m ? 29 : 46) + i * (m ? 16 : 21);
     const edge = m ? 10 : 14;
-    return group(
-      [-1, 1]
-        .map((sign) =>
+    // Scale each side in place so the squares never pass through the typing.
+    return [-1, 1]
+      .map((sign) =>
+        group(
           rect(
             w / 2 + sign * gap - edge / 2,
             baseline - size * 0.36 - edge / 2,
@@ -112,33 +140,14 @@ function header(t, m) {
             t.q[4 - i],
             2,
           ),
-        )
-        .join(''),
-      440 + i * 90,
-    );
+          440 + i * 90,
+        ),
+      )
+      .join('');
   });
-  const role = txt(w / 2, baseline, size, c.role, t.text, 'middle');
+  const role = typedRole(t, w, baseline, size);
   const phrases = tagline(t, w, m ? 297 : 371, m ? 30 : 32);
   return [w, h, name + accents + role + phrases];
-}
-function about(t, m) {
-  const w = m ? 740 : 1280,
-    step = m ? 105 : 62;
-  let b = title(t, 'git log --graph', 36, 56, 31) + txt(w - 36, 55, 25, '(HEAD -> main)', t.q[4], 'end');
-  b += group(rect(49, 105, 4, step * (c.log.length - 1), t.q[2]), 100, 'draw');
-  c.log.forEach(([when, msg], i) => {
-    const y = 114 + i * step;
-    const hash = createHash('sha256').update(msg).digest('hex').slice(0, 7);
-    b += group(
-      rect(40, y - 18, 22, 22, t.q[i === 0 ? 4 : 3], 4, ` stroke="${t.bg}" stroke-width="4"`) +
-        txt(82, y, 23, hash, t.q[4]) +
-        txt(w - 36, y, 23, when, t.muted, 'end') +
-        txt(m ? 82 : 213, y + (m ? 40 : 0), m ? 24 : 23, msg, t.text),
-      i * 410,
-      'drop',
-    );
-  });
-  return [w, m ? 510 : 345, b];
 }
 function stack(t, m) {
   const w = m ? 704 : 1280,
@@ -407,7 +416,6 @@ function footer(t, m) {
 export function cards(t, m, d) {
   return {
     header: header(t, m),
-    about: about(t, m),
     stack: stack(t, m),
     stats: stats(t, m, d),
     languages: languages(t, m, d),

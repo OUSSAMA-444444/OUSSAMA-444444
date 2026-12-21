@@ -24,7 +24,7 @@ try {
         };
       });
       assert.equal(actual.width, width);
-      assert.equal(actual.cards.length, 16);
+      assert.equal(actual.cards.length, 15);
       assert.equal(actual.links, 8);
       assert(
         actual.rows.every((n) => n === 1),
@@ -80,11 +80,30 @@ try {
   for (const version of ['dark', 'light', 'small-dark', 'small-light']) {
     await page.goto(base + 'profile/cards/header-' + version + '.svg');
     await page.evaluate(() => document.fonts.ready);
+    // The red caret and the clipping edge must advance together in whole glyphs.
+    for (const [ms, letters] of [[50, 0], [850, 8], [1900, config.role.length], [18150, 1]]) {
+      const frame = await page.evaluate((ms) => {
+        for (const animation of document.getAnimations()) {
+          animation.pause();
+          animation.currentTime = ms;
+        }
+        const [clip, caret] = document.querySelectorAll('.role-step');
+        const offset = (el) => new DOMMatrix(getComputedStyle(el).transform).m41;
+        const width = clip.width.baseVal.value;
+        return {
+          visible: 1 + offset(clip) / width,
+          aligned: offset(clip) === offset(caret),
+        };
+      }, ms);
+      assert(frame.aligned && Math.abs(frame.visible * config.role.length - letters) < 0.01);
+      if (ms === 850)
+        await page.locator('svg').screenshot({ path: 'profile/data/typing-' + version + '.png' });
+    }
     for (const [i, phrase] of config.phrases.entries()) {
       const current = await page.evaluate((i) => {
         for (const animation of document.getAnimations()) {
           animation.pause();
-          animation.currentTime = 4000 * i + 2300;
+          animation.currentTime = 4000 * i + 4300;
         }
         return [...document.querySelectorAll('.phrase')]
           .filter((g) => Number(getComputedStyle(g).opacity) > 0)

@@ -11,12 +11,6 @@
   ],
   "location": "Meknès, Morocco",
   "bio": "I study data science, big data and AI at ENSA Tétouan. At Lear Corporation, I built an equipment monitoring system with an assistant that cites its technical sources.",
-  "log": [
-    ["Dec 2026", "Predicted low ratings for Olist orders"],
-    ["Dec 2026", "Tested MRI models by hiding the tumor"],
-    ["2025", "Started data science and AI at ENSA Tétouan"],
-    ["2023", "Began preparatory classes at Moulay Idriss"]
-  ],
   "stack": [
     ["Python","Python"], ["NumPy","Numpy"], ["pandas","Pandas"], ["sklearn","Scikitlearn"],
     ["Jupyter","Jupyter"], ["Hugging Face","Huggingface"], ["FastAPI","Fastapi"], ["Docker","Docker"],
