@@ -1,0 +1,25 @@
+{
+  "name": "oussama-profile",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "portrait": "node profile/portrait.mjs",
+    "fetch": "node profile/fetch.mjs",
+    "render": "node profile/render.mjs",
+    "preview": "node profile/preview.mjs",
+    "test": "node profile/profile.test.mjs",
+    "check:browser": "node profile/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "marked": "18.4.2",
+    "playwright-core": "1.66.0",
+    "saxes": "6.0.0",
+    "sharp": "0.35.6",
+    "simple-icons": "16.41.0",
+    "subset-font": "2.10.0"
+  }
+}

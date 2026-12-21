@@ -1,0 +1,52 @@
+{
+  "username": "OUSSAMA-444444",
+  "name": "Oussama Touate",
+  "display": "OUSSAMA",
+  "role": "AI / ML Engineer",
+  "location": "Meknès, Morocco",
+  "bio": "I study data science, big data and AI at ENSA Tétouan. At Lear Corporation, I built an equipment monitoring system with an assistant that cites its technical sources.",
+  "log": [
+    ["Dec 2026", "Predicted low ratings for Olist orders"],
+    ["Dec 2026", "Tested MRI models by hiding the tumor"],
+    ["2025", "Started data science and AI at ENSA Tétouan"],
+    ["2023", "Began preparatory classes at Moulay Idriss"]
+  ],
+  "stack": [
+    ["Python","Python"], ["NumPy","Numpy"], ["pandas","Pandas"], ["sklearn","Scikitlearn"],
+    ["Jupyter","Jupyter"], ["Hugging Face","Huggingface"], ["FastAPI","Fastapi"], ["Docker","Docker"],
+    ["SQL","database"], ["Postgres","Postgresql"], ["Timescale","Timescale"], ["pgvector","vector"],
+    ["LLM APIs","chat"], ["Vector search","search"], ["Git","Git"], ["GitHub","Github"]
+  ],
+  "projects": [
+    {
+      "id": "olist", "name": "Olist", "repo": "BaidaneAyoub/BI_BDIA2",
+      "short": "I built a pipeline to flag orders at risk of a low rating.",
+      "description": "I trained three models to flag orders at risk of a low rating at delivery and wrote the scoring pipeline.",
+      "language": "Jupyter Notebook", "tags": ["XGBoost", "SQL"]
+    },
+    {
+      "id": "tumor", "name": "The Tumor Paradox", "repo": "OUSSAMA-444444/the-tumor-paradox",
+      "short": "I hid tumors in MRIs to test what drove model predictions.",
+      "description": "I used Grad-CAM and hid tumor regions to test which parts of a brain MRI influenced each prediction.",
+      "language": "Jupyter Notebook", "tags": ["CNN", "Grad-CAM"]
+    },
+    {
+      "id": "smarthire", "name": "SmartHire", "repo": "OUSSAMA-444444/SmartHire",
+      "short": "I trained a neural net to predict hiring decisions.",
+      "description": "I trained a neural network to predict hiring decisions, excluding an AI score that leaked the answer.",
+      "language": "Jupyter Notebook", "tags": ["MLP", "Python"]
+    },
+    {
+      "id": "bitcoin", "name": "Bitcoin Forecast", "repo": "OUSSAMA-444444/CRYPTO_PRICEE_PREDICTION",
+      "short": "I built a forecasting app for Bitcoin prices.",
+      "description": "I built Bitcoin price forecasting models and an interface for exploring their predictions.",
+      "language": "Python", "tags": ["Forecasting", "Dashboard"]
+    }
+  ],
+  "links": [
+    ["GitHub","Github","https://github.com/OUSSAMA-444444"],
+    ["LinkedIn","linkedin","https://www.linkedin.com/in/oussama-touate-aa9761326"],
+    ["Instagram","Instagram","https://www.instagram.com/oussama_hl10/"],
+    ["Repos","repo","https://github.com/OUSSAMA-444444?tab=repositories"]
+  ]
+}

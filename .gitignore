@@ -1,0 +1,6 @@
+node_modules/
+profile/data/
+profile/*.[jJ][pP]*[gG]
+profile/*.pdf
+.env
+.env.*
