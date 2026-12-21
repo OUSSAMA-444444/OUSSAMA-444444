@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import c from './config.json' with { type: 'json' };
-import portrait from './portrait.json' with { type: 'json' };
 import { rect, txt, group, icon, lines, title } from './svg.mjs';
 import { shares, streak } from './metrics.mjs';
 
@@ -19,19 +18,58 @@ const date = (s, year = false) =>
     year: year ? 'numeric' : undefined,
     timeZone: 'UTC',
   });
-const shift = (x, y, scale, body) => `<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`;
-function header(t, m) {
-  const { q } = t;
-  const face = seq(40, (x) =>
-    group(
-      seq(40, (y) => rect(x * 9, y * 9, 8.55, 8.55, t.face[portrait[y][x]], 0.95)),
-      x * 18,
-      'flip',
-    ),
+// One fixed line for the role and one terminal line for the rotating phrases.
+// Each clip and cursor move in character-sized steps using JetBrains Mono's advance.
+function tagline(t, w, y, size) {
+  const step = size * 0.6;
+  const duration = c.phrases.length * 4;
+  const slot = 100 / c.phrases.length;
+  const style = `<style>
+.phrase {opacity:0}
+.phrase.first {opacity:1}
+@keyframes showLine {0%, ${slot * 0.96}% {opacity:1} ${slot}%, 100% {opacity:0}}
+@keyframes typeLine {
+  0% {transform:translateX(var(--start))}
+  ${slot * 0.32}%, ${slot * 0.86}% {transform:translateX(0)}
+  ${slot}%, 100% {transform:translateX(var(--start))}
+}
+@keyframes blink {50% {opacity:.25}}
+@media(prefers-reduced-motion:no-preference) {
+  .phrase {animation:showLine ${duration}s linear var(--delay) infinite}
+  .moving {animation:typeLine ${duration}s steps(var(--count),end) var(--delay) infinite}
+  .cursor {animation:blink .95s steps(1,end) infinite}
+}
+</style>`;
+  return (
+    style +
+    c.phrases
+      .map((phrase, i) => {
+        const width = step * phrase.length;
+        const x = (w - width) / 2;
+        const id = 'line-' + i;
+        const variables = `--delay:${4 * i}s;--count:${phrase.length};--start:-${width}px`;
+        return `<g class="phrase${i === 0 ? ' first' : ''}" style="${variables}">
+<clipPath id="${id}">${rect(x, y - size, width, 1.4 * size, t.text, 0, ' class="moving"')}</clipPath>
+${txt(x - step * 2, y, size, '>', t.q[4])}
+<g clip-path="url(#${id})">${txt(x, y, size, phrase, t.muted)}</g>
+<g class="moving"><g class="cursor">${rect(x + width + step * 0.35, y - size * 0.75, step * 0.54, size * 0.88, t.q[4], 1)}</g></g>
+</g>`;
+      })
+      .join('')
   );
-  const cols = c.display.length * 6 - 1;
-  const name = seq(cols + 2, (i) => {
-    const x = i - 1;
+}
+
+function header(t, m) {
+  const w = m ? 776 : 1280,
+    h = m ? 344 : 420;
+  const pitch = m ? 16 : 22,
+    side = m ? 2 : 6;
+  const cols = c.display.length * 6 - 1,
+    span = cols + 2 * side;
+  const name = seq(span, (i) => {
+    const x = i - side;
+    const distance = Math.max(-x, x - cols + 1, 0);
+    const left = w / 2 + (i - span / 2) * pitch;
     let grid = '',
       letters = '',
       noise = '';
@@ -41,30 +79,47 @@ function header(t, m) {
         x < cols &&
         x % 6 < 5 &&
         glyphs[c.display[Math.floor(x / 6)]][row - 1] & (16 >> (x % 6));
-      const cell = (color) => rect(i * 18, row * 18, 15.5, 15.5, color, 3);
+      const cell = (color) =>
+        rect(left + 1.5, (m ? 28 : 36) + row * pitch, pitch - 3, pitch - 3, color, m ? 2.3 : 3.3);
       const hash = (i * 173 + row * 317 + i * row * 41) % 101;
-      grid += cell(q[0]);
-      if (hash < 39) noise += cell(q[1 + (hash % 3)]);
-      if (lit) letters += cell(q[hash % 5 === 0 ? 3 : 4]);
+      grid += cell(t.q[0]);
+      if (hash < 39) noise += cell(t.q[1 + (hash % 3)]);
+      if (lit) letters += cell(t.q[hash % 5 === 0 ? 3 : 4]);
     }
+    const delay = i * 23;
     return (
+      `<g opacity="${(1 - distance / (side + 1)).toFixed(2)}">` +
       grid +
-      group(noise, i * 30, 'noise') +
-      group(letters, i * 30) +
-      group(letters.replaceAll(/fill="[^"]+"/g, `fill="${t.text}"`), i * 30, 'shine')
+      group(noise, delay, 'noise') +
+      group(letters, delay) +
+      group(letters.replaceAll(/fill="[^"]+"/g, `fill="${t.text}"`), delay, 'shine') +
+      '</g>'
     );
   });
-  const body =
-    shift(m ? 225 : 31, m ? 26 : 31, m ? 0.9 : 1, face) +
-    shift(m ? 30 : 438, m ? 375 : 62, (m ? 716 : 788) / ((cols + 2) * 18), name) +
-    group(
-      txt(m ? 388 : 455, m ? 591 : 298, m ? 48 : 46, c.role, t.text, m ? 'middle' : 'start') +
-        icon('pin', m ? 233 : 456, m ? 620 : 328, 30, q[4]) +
-        txt(m ? 278 : 500, m ? 645 : 353, m ? 30 : 29, c.location, t.muted),
-      700,
-      'drop',
+  const baseline = m ? 232 : 308,
+    size = m ? 46 : 56;
+  const accents = seq(4, (i) => {
+    const gap = size * 0.3 * c.role.length + (m ? 29 : 46) + i * (m ? 16 : 21);
+    const edge = m ? 10 : 14;
+    return group(
+      [-1, 1]
+        .map((sign) =>
+          rect(
+            w / 2 + sign * gap - edge / 2,
+            baseline - size * 0.36 - edge / 2,
+            edge,
+            edge,
+            t.q[4 - i],
+            2,
+          ),
+        )
+        .join(''),
+      440 + i * 90,
     );
-  return [m ? 776 : 1280, m ? 685 : 420, body];
+  });
+  const role = txt(w / 2, baseline, size, c.role, t.text, 'middle');
+  const phrases = tagline(t, w, m ? 297 : 371, m ? 30 : 32);
+  return [w, h, name + accents + role + phrases];
 }
 function about(t, m) {
   const w = m ? 740 : 1280,
@@ -230,8 +285,8 @@ function calendar(t, m, d) {
       'end',
     );
   const pitch = m ? 23 : 16;
-  const colors = [t.q[0], t.q[2], t.q[3], t.face[5], t.q[4]];
-  if (t.bg === '#FBF3EC') colors.splice(2, 2, t.face[5], t.q[3]);
+  const colors = [t.q[0], t.q[2], t.q[3], t.calendarAccent, t.q[4]];
+  if (t.bg === '#FBF3EC') colors.splice(2, 2, t.calendarAccent, t.q[3]);
   days.forEach(([dt, n], i) => {
     const week = Math.floor((i + offset) / 7),
       row = (i + offset) % 7;

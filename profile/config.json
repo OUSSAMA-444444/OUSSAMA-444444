@@ -2,7 +2,13 @@
   "username": "OUSSAMA-444444",
   "name": "Oussama Touate",
   "display": "OUSSAMA",
-  "role": "AI / ML Engineer",
+  "role": "AI / ML ENGINEER",
+  "phrases": [
+    "Building intelligent AI systems",
+    "Exploring RAG orchestration",
+    "Finding answers with vector search",
+    "Explaining predictions with Grad-CAM"
+  ],
   "location": "Meknès, Morocco",
   "bio": "I study data science, big data and AI at ENSA Tétouan. At Lear Corporation, I built an equipment monitoring system with an assistant that cites its technical sources.",
   "log": [

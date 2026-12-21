@@ -61,7 +61,7 @@ const activity = d.days
     (run.best ? ` (${d.days[run.first][0]} to ${d.days[run.last][0]})` : '')
   : 'Public calendar unavailable';
 const alt = {
-  header: `${c.name} in a pixel portrait. ${c.role} in ${c.location}.`,
+  header: `${c.name} · ${c.role}. ${c.phrases.join('. ')}.`,
   about: 'My timeline. ' + c.log.map(([when, s]) => when + ' - ' + s).join('. '),
   stack: 'Tools I use. ' + c.stack.map(([name]) => name).join(', '),
   stats,

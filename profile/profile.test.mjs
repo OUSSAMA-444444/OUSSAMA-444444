@@ -9,12 +9,18 @@ import { shares, streak } from './metrics.mjs';
 import { calendar } from './fetch.mjs';
 import { cards } from './cards.mjs';
 import config from './config.json' with { type: 'json' };
-import portrait from './portrait.json' with { type: 'json' };
 
-test('40 by 40, background and seven shades', () => {
-  assert.equal(portrait.length, 40);
-  assert(portrait.every((r) => /^[0-7]{40}$/.test(r)));
-  assert.equal(new Set(portrait.join('')).size, 8);
+test('centered uppercase role and one self-contained animation per phrase', () => {
+  assert.equal(config.role, 'AI / ML ENGINEER');
+  assert(config.phrases.length >= 2);
+  for (const compact of [false, true]) {
+    const [width, , body] = cards(themes.dark, compact, {}).header;
+    assert(body.includes('<text x="' + width / 2 + '"'));
+    assert(body.includes('text-anchor="middle">' + config.role + '</text>'));
+    assert.equal((body.match(/<clipPath /g) || []).length, config.phrases.length);
+    for (const phrase of config.phrases) assert(body.includes(phrase));
+    assert.doesNotMatch(body, /portrait|student|<image/i);
+  }
 });
 test('streaks, zero days and rounding', () => {
   assert.deepEqual(streak([0, 1, 2, 0, 4].map((n, i) => [i, n])), {
@@ -91,9 +97,9 @@ test('README links and standalone XML, including compact and still sources', asy
     assert.match(src, /url\(data:font\/woff2;base64,/);
     assert.doesNotMatch(
       src,
-      /<(script|foreignObject|image|iframe|a)\b|\son\w+=|href=|@import|url\((?!data:font\/woff2;base64,)|javascript:|<!DOCTYPE/i,
+      /<(script|foreignObject|image|iframe|a)\b|\son\w+=|href=|@import|url\((?!data:font\/woff2;base64,|#line-\d+\))|javascript:|<!DOCTYPE/i,
     );
-    if (f.startsWith('header')) assert(src.includes('>AI / ML Engineer</text>'));
+    if (f.startsWith('header')) assert(src.includes('>AI / ML ENGINEER</text>'));
   }
 });
 

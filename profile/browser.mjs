@@ -1,3 +1,4 @@
+import config from './config.json' with { type: 'json' };
 import { chromium } from 'playwright-core';
 import { mkdir, readdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -34,6 +35,10 @@ try {
           s.endsWith((width < 651 ? '-small' : '') + '-' + theme + '.svg#still'),
         ),
       );
+      await page.evaluate(
+        () =>
+          new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+      );
       const still = await page.screenshot({
         path: 'profile/data/' + theme + width + '.png',
         fullPage: true,
@@ -60,6 +65,8 @@ try {
           maxY = y + height;
         if (x < 0 || y < 0 || maxX > svg.viewBox.baseVal.width || maxY > svg.viewBox.baseVal.height)
           report.push('clipped ' + t.textContent);
+        const phrase = t.closest('.phrase');
+        if (phrase && getComputedStyle(phrase).opacity === '0') continue;
         for (const box of boxes)
           if (x < box.maxX && maxX > box.x && y < box.maxY - 3 && maxY > box.y + 3)
             report.push(t.textContent + ' overlaps ' + box.str);
@@ -70,7 +77,26 @@ try {
     if (issues.length) errors.push([filename, issues]);
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto(base + 'profile/cards/header-dark.svg');
+  for (const version of ['dark', 'light', 'small-dark', 'small-light']) {
+    await page.goto(base + 'profile/cards/header-' + version + '.svg');
+    await page.evaluate(() => document.fonts.ready);
+    for (const [i, phrase] of config.phrases.entries()) {
+      const current = await page.evaluate((i) => {
+        for (const animation of document.getAnimations()) {
+          animation.pause();
+          animation.currentTime = 4000 * i + 2300;
+        }
+        return [...document.querySelectorAll('.phrase')]
+          .filter((g) => Number(getComputedStyle(g).opacity) > 0)
+          .map((g) => g.querySelector('[clip-path] text').textContent);
+      }, i);
+      assert.deepEqual(current, [phrase]);
+      if (version === 'dark' || i === 0)
+        await page
+          .locator('svg')
+          .screenshot({ path: 'profile/data/header-' + version + '-' + i + '.png' });
+    }
+  }
   assert(await page.evaluate(() => document.getAnimations().length > 0));
   await page.goto(base + '?theme=dark');
   const banner = page.locator('main img').first();

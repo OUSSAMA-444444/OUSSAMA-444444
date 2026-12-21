@@ -17,7 +17,7 @@ npm run check:browser
 
 The browser check needs the preview running and a local Chrome installation. It saves screenshots in the ignored data directory. Without a cached snapshot, rendering shows **Unavailable**. Running the fetcher without a token or the explicit public flag leaves the cache alone.
 
-The renderer uses only the 40 × 40 cell values in `profile/portrait.json`. To regenerate them, run `npm run portrait -- /absolute/path/to/photo.jpeg` with a photo outside the repository. The mirrored crop, hand-tuned facial features, background cutoff and seven levels in `profile/portrait.mjs` are specific to the original portrait.
+The centered header uses the display name, role and rotating phrases in `profile/config.json`. Each phrase has a four-second slot. Reduced motion shows the completed name, role and first phrase.
 
 ## Public data
 

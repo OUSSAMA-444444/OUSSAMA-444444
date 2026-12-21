@@ -9,7 +9,7 @@ export const themes = {
     text: '#FBF3EC',
     muted: '#A98F8B',
     q: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'],
-    face: ['#291416', '#180A10', '#741522', '#AB2530', '#DD4141', '#FA7565', '#FFA38B', '#FFE2C7'],
+    calendarAccent: '#FA7565',
   },
   light: {
     bg: '#FBF3EC',
@@ -17,7 +17,7 @@ export const themes = {
     text: '#1E0B0C',
     muted: '#7A5E5A',
     q: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'],
-    face: ['#F1E2DD', '#260D15', '#641220', '#9A1824', '#CE393B', '#EF685C', '#FF9480', '#FFD2B1'],
+    calendarAccent: '#EF685C',
   },
 };
 export const esc = (s) =>
@@ -40,7 +40,6 @@ const lineIcons = {
   chat: 'M3 4h18v13H10l-5 4v-4H3ZM7 9h10M7 13h6',
   linkedin: 'M3 3h18v18H3zM7 11v6m0-10v.5m4 9.5v-6m0 3c0-4 6-4 6 0v3',
   repo: 'M5 19V4h14v13H7a2 2 0 1 0 0 4h12M9 4v8l2-2 2 2V4',
-  pin: 'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 0-6 0a3 3 0 1 0 6 0',
   arrow: 'M5 19 19 5M6 5h13v13',
 };
 export function icon(key, x, y, size, color) {
