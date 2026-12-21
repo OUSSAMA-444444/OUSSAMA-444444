@@ -1,3 +1,4 @@
+import { parseTotal, readTotal } from './commit-total.mjs';
 import { publicCalendar } from './calendar.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -133,4 +134,42 @@ test('signed-out calendar accepts only complete daily counts matching the displa
     () => publicCalendar(page.replace('No contributions', 'Unknown'), dates.at(-1)),
     /Incomplete/,
   );
+});
+
+test('only a verified commit total and date can reach the tower', () => {
+  const day = '2026-12-21';
+  const fake =
+    (answers) =>
+    (...args) => {
+      assert.equal(args[0], 'api');
+      if (args[1] === 'user') return config.username;
+      assert(args.includes('search/commits'));
+      assert.match(args.at(-1), /incomplete_results.*total_count/);
+      assert(args.some((arg) => arg.includes('author-date:2025-12-22..2026-12-21')));
+      return answers.shift();
+    };
+  const total = readTotal(fake(['17', '12', '5']), Date.parse(day));
+  assert.deepEqual(total, { commits: 17, asOf: day });
+  for (const invalid of [
+    ['17', '12', ''],
+    ['17', '12', '4'],
+    ['17', '17', '0'],
+  ])
+    assert.throws(() => readTotal(fake(invalid), Date.parse(day)));
+  for (const invalid of [
+    { repo: 'hidden' },
+    { title: 'hidden' },
+    { commits: -1 },
+    { asOf: '2026-02-30' },
+    { asOf: '2027-01-01' },
+  ])
+    assert.throws(() => parseTotal(JSON.stringify({ ...total, ...invalid }), day));
+  assert.deepEqual(parseTotal(JSON.stringify(total), day), total);
+  for (const compact of [false, true]) {
+    const view = cards(themes.dark, compact, { commits: 17, commitDate: day, days: [] });
+    assert.match(view.stats[2], />17<\/text>/);
+    assert.match(view.stats[2], /Public \+ private commits/);
+    assert.match(view.stats[2], /Dec 21, 2026/);
+    assert.match(view.streak[2], /Unavailable/);
+  }
 });

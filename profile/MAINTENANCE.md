@@ -21,7 +21,7 @@ The renderer uses only the 40 × 40 cell values in `profile/portrait.json`. To r
 
 ## Public data
 
-The red calendar uses the daily counts that GitHub displays to signed-out visitors. This includes anonymized private activity only when GitHub makes it visible. Change **Contribution settings → Private contributions** above the GitHub graph to control that visibility. The graph covers GitHub’s displayed weeks, which may include a few days before the 365-day stats window. Public commit totals remain separate. No repository names or commit messages are used for the graph.
+The red calendar uses the daily counts that GitHub displays to signed-out visitors. This includes anonymized private activity only when GitHub makes it visible. Change **Contribution settings → Private contributions** above the GitHub graph to control that visibility. The graph covers GitHub’s displayed weeks, which may include a few days before the 365-day stats window. The commit tower uses a separate 365-day search. No repository names or commit messages are used for the graph.
 
 The graph reader sends no credentials. It checks the dates, range and total before accepting the data. Public snapshots in Git history remain visible if you later hide private contributions.
 
@@ -29,6 +29,12 @@ The graph reader sends no credentials. It checks the dates, range and total befo
 - Stars and [language bytes](https://docs.github.com/en/rest/repos/repos#list-repository-languages) cover owned public non-forks. The language grid groups small shares as Other and distributes rounding remainders to fill 100 squares. Followers are the public account count.
 - A streak is a run of consecutive active dates in the displayed window. Current ends on its final date. The first longest run wins ties.
 - The [built-in token](https://docs.github.com/en/actions/concepts/security/github_token) is scoped to the workflow repository. The job also checks the [GraphQL calendar](https://docs.github.com/en/graphql/reference/users#contributionscollection) and rejects restricted activity or incomplete results. It falls back to anonymous public REST. No personal access token is needed. Incomplete refreshes stop before publication. Only aggregate data is cached.
+
+## Combined commit tower
+
+Run `node profile/commit-total.mjs` on the account owner's computer to refresh the local snapshot. The signed-in GitHub CLI checks [indexed commits](https://docs.github.com/en/search-github/searching-on-github/searching-commits) on default branches by author and date. The combined search must agree with the public and private searches. The script stops if it cannot verify private coverage, including a zero private result. The CLI filters responses to counts. No repository list, commit text or credentials enter the rendering data.
+
+With `--publish`, the script writes just the combined number and UTC date to the `PROFILE_COMMIT_TOTAL` Actions variable. The rendering job reads this value and shows its own date. Other metrics remain public. If the local refresh misses a day, the last verified snapshot stays dated. Removing the variable returns the workflow to public-only stats. Delete the ignored local snapshot to get the same fallback locally.
 
 ## Optional refresh
 

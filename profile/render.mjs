@@ -1,3 +1,4 @@
+import { parseTotal } from './commit-total.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { cards } from './cards.mjs';
 import { themes, svg, esc } from './svg.mjs';
@@ -13,6 +14,21 @@ try {
 } catch (e) {
   if (e.code !== 'ENOENT') throw e;
 }
+// This aggregate is independent of both the public search and the calendar.
+// Keep the snapshot's own date visible if the owner's computer is offline.
+let snapshot = process.env.PROFILE_COMMIT_TOTAL;
+if (!snapshot && !process.env.GITHUB_ACTIONS) {
+  try {
+    snapshot = await readFile(file('profile/data/commit-total.json'), 'utf8');
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+  }
+}
+if (snapshot) {
+  const { commits, asOf } = parseTotal(snapshot);
+  d.commits = commits;
+  d.commitDate = asOf;
+}
 const statNames = {
   commits: 'commits',
   prs: 'pull requests',
@@ -23,9 +39,19 @@ const statNames = {
 };
 const count = (n, plural) =>
   n == null ? plural + ' unavailable' : n + ' ' + (n === 1 ? plural.slice(0, -1) : plural);
-const stats = Object.entries(statNames)
+const otherStats = Object.entries(statNames)
+  .slice(1)
   .map(([key, name]) => count(d[key], name))
   .join(', ');
+const stats = d.commitDate
+  ? 'I authored ' +
+    count(d.commits, 'commits') +
+    ' across public and private repositories in the 365 days through ' +
+    d.commitDate +
+    '. Public stats include ' +
+    otherStats +
+    '.'
+  : 'Public stats include ' + count(d.commits, 'commits') + ', ' + otherStats + '.';
 const langs = shares(d.languages)
   .map((r) => r.name + ' ' + r.count + '%')
   .join(', ');
@@ -38,7 +64,7 @@ const alt = {
   header: `${c.name} in a pixel portrait. ${c.role} in ${c.location}.`,
   about: 'My timeline. ' + c.log.map(([when, s]) => when + ' - ' + s).join('. '),
   stack: 'Tools I use. ' + c.stack.map(([name]) => name).join(', '),
-  stats: 'Public GitHub activity over 365 days, with current stars, repos and followers. ' + stats,
+  stats,
   languages: 'Language share by bytes in my public non-fork repositories. ' + (langs || 'Unavailable'),
   streak: activity,
   projects: 'Selected projects',
@@ -78,11 +104,10 @@ const md = [
   '<details>\n<summary>GitHub activity in numbers</summary>\n\n' +
     activity +
     '.\n\n' +
-    'Public activity and repository stats include ' +
     stats +
     (d.kind === 'contributions'
-      ? '. The calendar includes all contributions visible on my GitHub profile.'
-      : '.') +
+      ? ' The calendar includes all contributions visible on my GitHub profile.'
+      : '') +
     '\n\nLanguage share by bytes in public non-fork repositories, rounded to whole squares. ' +
     (langs || 'Unavailable') +
     '.\n\n</details>',

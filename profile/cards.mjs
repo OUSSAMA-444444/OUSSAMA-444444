@@ -118,7 +118,7 @@ function stats(t, m, d) {
   const values = [d.commits, d.prs, d.issues, d.stars, d.repos];
   const names = ['Commits', 'PRs', 'Issues', 'Stars', 'Repos', 'Followers'];
   if (m) values.push(d.followers);
-  let b = title(t, 'Public stats', m ? 19 : 32, 51, 30);
+  let b = title(t, d.commitDate ? 'GitHub stats' : 'Public stats', m ? 19 : 32, 51, 30);
   if (!m)
     b += txt(
       w - 32,
@@ -155,14 +155,27 @@ function stats(t, m, d) {
   });
   const missing = values.some((n) => n == null);
 
-  b += txt(
-    w / 2,
-    h - 32,
-    m ? 18 : 20,
-    missing ? '- = Unavailable' : m ? 'Top row · 365 days' : '365 days  /  Stars and repos now',
-    t.muted,
-    'middle',
-  );
+  if (d.commitDate) {
+    const stamp = date(d.commitDate, true);
+    if (m) b += txt(w / 2, 409, 20, 'Public + private commits', t.muted, 'middle');
+    b += txt(
+      w / 2,
+      m ? 435 : h - 32,
+      m ? 18 : 19,
+      (m ? '365d to ' : 'Public + private commits · 365 days to ') + stamp,
+      t.muted,
+      'middle',
+    );
+  } else {
+    b += txt(
+      w / 2,
+      h - 32,
+      m ? 18 : 20,
+      missing ? '- = Unavailable' : m ? 'Top row · 365 days' : '365 days  /  Stars and repos now',
+      t.muted,
+      'middle',
+    );
+  }
   return [w, h, b];
 }
 function languages(t, m, d) {

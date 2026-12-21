@@ -36,6 +36,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: npm run render && npm test
+        env:
+          PROFILE_COMMIT_TOTAL: ${{ vars.PROFILE_COMMIT_TOTAL }}
       - name: Publish changed cards and README
         env:
           GITHUB_TOKEN: ${{ github.token }}
