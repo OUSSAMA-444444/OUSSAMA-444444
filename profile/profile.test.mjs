@@ -1,3 +1,4 @@
+import { publicCalendar } from './calendar.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -29,7 +30,7 @@ test('streaks, zero days and rounding', () => {
   );
   assert.deepEqual(shares({}), []);
 });
-test('restricted and partial data cannot become a public contribution calendar', () => {
+test('restricted and partial GraphQL data are rejected', () => {
   for (const r of [{ restrictedContributionsCount: 1 }, { hasAnyRestrictedContributions: true }, {}])
     assert.throws(() => calendar(r), /Restricted/);
   assert.throws(
@@ -93,4 +94,43 @@ test('README links and standalone XML, including compact and still sources', asy
     );
     if (f.startsWith('header')) assert(src.includes('>AI / ML Engineer</text>'));
   }
+});
+
+test('signed-out calendar accepts only complete daily counts matching the displayed total', () => {
+  const dates = Array.from({ length: 366 }, (_, i) =>
+    new Date(Date.UTC(2025, 11, 21 + i)).toISOString().slice(0, 10),
+  );
+  const cells = dates.map((date, i) => {
+    const id = 'contribution-day-component-' + (i % 7) + '-' + Math.floor(i / 7);
+    const label = i === 0 ? '1 contribution' : i === 365 ? '3 contributions' : 'No contributions';
+    return (
+      '<td data-date="' +
+      date +
+      '" id="' +
+      id +
+      '"></td><tool-tip for="' +
+      id +
+      '">' +
+      label +
+      ' on a date.</tool-tip>'
+    );
+  });
+  const heading = '4 contributions in the last year';
+  const page = heading + '<span>do-not-copy</span>' + cells.slice().reverse().join('');
+  const result = publicCalendar(page, dates.at(-1));
+  assert.deepEqual(Object.keys(result).sort(), ['days', 'kind', 'start']);
+  assert.deepEqual(
+    result.days,
+    dates.map((d, i) => [d, i === 0 ? 1 : i === 365 ? 3 : 0]),
+  );
+  assert.throws(
+    () => publicCalendar(page.replace('4 contributions', '9 contributions'), dates.at(-1)),
+    /Incomplete/,
+  );
+  assert.throws(() => publicCalendar(heading + cells.slice(1).join(''), dates.at(-1)), /Incomplete/);
+  assert.throws(() => publicCalendar(page, '2026-12-22'), /Incomplete/);
+  assert.throws(
+    () => publicCalendar(page.replace('No contributions', 'Unknown'), dates.at(-1)),
+    /Incomplete/,
+  );
 });

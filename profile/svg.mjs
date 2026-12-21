@@ -9,7 +9,7 @@ export const themes = {
     text: '#FBF3EC',
     muted: '#A98F8B',
     q: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'],
-    face: ['#24100F', '#641016', '#841016', '#A5131C', '#DA2028', '#FF5357', '#FF8780', '#FFD0B8'],
+    face: ['#291416', '#180A10', '#741522', '#AB2530', '#DD4141', '#FA7565', '#FFA38B', '#FFE2C7'],
   },
   light: {
     bg: '#FBF3EC',
@@ -17,7 +17,7 @@ export const themes = {
     text: '#1E0B0C',
     muted: '#7A5E5A',
     q: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'],
-    face: ['#F1E2DD', '#41090D', '#700C10', '#A60D15', '#D72329', '#ED514E', '#FA8880', '#FFC9B9'],
+    face: ['#F1E2DD', '#260D15', '#641220', '#9A1824', '#CE393B', '#EF685C', '#FF9480', '#FFD2B1'],
   },
 };
 export const esc = (s) =>

@@ -31,7 +31,7 @@ const langs = shares(d.languages)
   .join(', ');
 const run = streak(d.days ?? []);
 const activity = d.days
-  ? `${run.total} public ${d.kind} from ${d.start} to ${d.end}. My current streak is ${count(run.current, 'days')}. My longest was ${count(run.best, 'days')}` +
+  ? `${run.total} ${d.kind === 'commits' ? 'public commits' : 'GitHub contributions'} from ${d.start} to ${d.end}. My current streak is ${count(run.current, 'days')}. My longest was ${count(run.best, 'days')}` +
     (run.best ? ` (${d.days[run.first][0]} to ${d.days[run.last][0]})` : '')
   : 'Public calendar unavailable';
 const alt = {
@@ -78,8 +78,12 @@ const md = [
   '<details>\n<summary>GitHub activity in numbers</summary>\n\n' +
     activity +
     '.\n\n' +
+    'Public activity and repository stats include ' +
     stats +
-    '.\n\nLanguage share by bytes in public non-fork repositories, rounded to whole squares. ' +
+    (d.kind === 'contributions'
+      ? '. The calendar includes all contributions visible on my GitHub profile.'
+      : '.') +
+    '\n\nLanguage share by bytes in public non-fork repositories, rounded to whole squares. ' +
     (langs || 'Unavailable') +
     '.\n\n</details>',
   row([pic('projects')]),

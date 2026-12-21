@@ -24,7 +24,7 @@ function header(t, m) {
   const { q } = t;
   const face = seq(40, (x) =>
     group(
-      seq(40, (y) => rect(x * 9, y * 9, 7.9, 7.9, t.face[portrait[y][x]], 1.6)),
+      seq(40, (y) => rect(x * 9, y * 9, 8.55, 8.55, t.face[portrait[y][x]], 0.95)),
       x * 18,
       'flip',
     ),
@@ -118,7 +118,7 @@ function stats(t, m, d) {
   const values = [d.commits, d.prs, d.issues, d.stars, d.repos];
   const names = ['Commits', 'PRs', 'Issues', 'Stars', 'Repos', 'Followers'];
   if (m) values.push(d.followers);
-  let b = title(t, 'GitHub', m ? 19 : 32, 51, 30);
+  let b = title(t, 'Public stats', m ? 19 : 32, 51, 30);
   if (!m)
     b += txt(
       w - 32,
@@ -203,13 +203,22 @@ function calendar(t, m, d) {
     h = m ? 595 : 335,
     days = d.days ?? [],
     s = streak(days);
-  const label = d.kind === 'commits' ? 'Public commits' : 'Public contributions';
+  const label = d.kind === 'commits' ? 'Public commits' : 'GitHub contributions';
   let b = title(t, label, 34, 55, 30);
   if (!days.length) return [w, h, b + txt(w / 2, h / 2, 30, 'Unavailable', t.muted, 'middle')];
   const offset = new Date(days[0][0]).getUTCDay();
   if (!m)
-    b += txt(1242, 53, 23, date(d.start, true) + ' - ' + date(d.end, true) + ' UTC', t.muted, 'end');
+    b += txt(
+      1242,
+      53,
+      23,
+      date(d.start, true) + ' - ' + date(d.end, true) + (d.kind === 'commits' ? ' UTC' : ''),
+      t.muted,
+      'end',
+    );
   const pitch = m ? 23 : 16;
+  const colors = [t.q[0], t.q[2], t.q[3], t.face[5], t.q[4]];
+  if (t.bg === '#FBF3EC') colors.splice(2, 2, t.face[5], t.q[3]);
   days.forEach(([dt, n], i) => {
     const week = Math.floor((i + offset) / 7),
       row = (i + offset) % 7;
@@ -218,7 +227,9 @@ function calendar(t, m, d) {
     if (dt.endsWith('-01') && week < (m ? 52 : 51) && (!m || week % 27 < 25))
       b += txt(x, y - row * pitch - 14, m ? 22 : 19, date(dt).slice(0, 3), t.muted);
     const best = n && i >= s.first && i <= s.last;
-    const cell = rect(x, y, pitch - 3, pitch - 3, t.q[best ? 4 : n > 5 ? 3 : n > 1 ? 2 : n ? 1 : 0], 2);
+    const level = best ? 4 : n > 5 ? 3 : n > 1 ? 2 : n ? 1 : 0;
+    const color = colors[level];
+    const cell = rect(x, y, pitch - 3, pitch - 3, color, 2);
     b += group(cell, best ? 1300 + (i - s.first) * Math.min(130, 1200 / s.best) : week * 19);
   });
   const range = (first, last) =>
@@ -234,13 +245,18 @@ function calendar(t, m, d) {
   });
   if (m)
     b +=
-      txt(42, 541, 21, date(d.start, true) + ' - ' + date(d.end, true) + ' UTC', t.muted) +
-      txt(42, 573, 21, 'Longest run  ' + range(s.first, s.last), t.muted);
+      txt(
+        42,
+        541,
+        21,
+        date(d.start, true) + ' - ' + date(d.end, true) + (d.kind === 'commits' ? ' UTC' : ''),
+        t.muted,
+      ) + txt(42, 573, 21, 'Longest run  ' + range(s.first, s.last), t.muted);
   if (!m)
     b +=
       txt(1240, 282, 20, range(s.first, s.last), t.muted, 'end') +
       txt(36, 293, 20, 'Active days', t.muted) +
-      [1, 2, 3, 4].map((v, i) => rect(192 + i * 24, 277, 17, 17, t.q[v])).join('') +
+      [1, 2, 3, 4].map((v, i) => rect(192 + i * 24, 277, 17, 17, colors[v])).join('') +
       txt(304, 293, 20, 'Longest streak highlighted', t.muted);
   return [w, h, b];
 }

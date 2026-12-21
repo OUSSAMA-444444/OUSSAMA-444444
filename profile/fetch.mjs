@@ -1,3 +1,4 @@
+import { profileCalendar } from './calendar.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import config from './config.json' with { type: 'json' };
@@ -36,8 +37,8 @@ async function attempt(label, work) {
   }
 }
 
-// Only a repository-scoped Actions job may supply the calendar. Reject even
-// anonymized private counts. Never persist a raw GraphQL response.
+// GraphQL is a fallback for public-only activity. If restricted activity is
+// present, only the independently verified signed-out graph can supply totals.
 export function calendar(collection) {
   if (
     collection.restrictedContributionsCount !== 0 ||
@@ -172,6 +173,9 @@ async function main() {
     process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_REPOSITORY === login + '/' + login;
   const data =
     (!usePublic && token && job && (await attempt('Contribution calendar', graph))) || (await rest());
+  const displayed = await attempt('Signed-out contribution calendar', () => profileCalendar(login, end));
+  // Replace the calendar as a whole. Its total includes more than commits.
+  if (displayed) Object.assign(data, displayed);
   await mkdir(new URL('data/', import.meta.url), { recursive: true });
   await writeFile(
     new URL('data/github.json', import.meta.url),
